@@ -43,25 +43,16 @@ cp ./instore/.env-example ./instore/.env
 vi ./instore/.env
 ```
 
-Next, choose the LLM backend by pointing `INSTORE_CONFIG` in `.env` to one of the config files in `./instore/intents/`, for example:
+Next, set the LLM in `.env`, for example:
 
 ```bash
-INSTORE_CONFIG=./intents/config-gemini-docker.json  # Gemini 3 Flash, requires GEMINI_API_KEY
-INSTORE_CONFIG=./intents/config-octo.json           # OCTO EU LLM served by vLLM
+LLM_PROVIDER=vllm                                           # vllm, vllm-llama, or gemini
+LLM_ENDPOINT=http://llm-host:8000/v1/chat/completions
+LLM_MODEL=OCTO_EU_LLM
+LLM_API_KEY=                                                # optional, only if the LLM requires a key
 ```
 
-Each config file contains the LLM provider, endpoint, and model name. To use your own OpenAI-compatible server (e.g., vLLM), copy one of the `vllm` config files and change its `endpoint` and `model_name`. When `INSTORE_CONFIG` is not set, Docker uses `./intents/config-docker.json`.
-
-The optional `use_case` section of the config file selects the recommendation engine, which decides the storage actions that achieve an intent, and the executor, which carries them out. When the section is missing, the MOG CDN use case is used:
-
-```json
-"use_case": {
-  "engine": { "provider": "mog_cdn" },
-  "executor": { "provider": "mog" }
-}
-```
-
-The MOG engine and executor call the MOG API at `MOG_API_URL`. If the MOG API is not reachable, set `MOG_DRY_RUN=true` in `.env`. The engine then plans against mock video data, and the actions are logged instead of being executed.
+inStore runs the MOG CDN use case: its recommendation engine decides which videos to move, copy, or purge, and its executor carries out these actions. Both call the MOG API at `MOG_API_URL`. If the MOG API is not reachable, set `MOG_DRY_RUN=true` in `.env`. The engine then plans against mock video data, and the actions are logged instead of being executed.
 
 Then run the docker compose up command. This command runs Neo4j, the intent manager, and the UI:
 
@@ -73,7 +64,7 @@ docker compose up --build
 The UI is then available at `http://localhost:8080`, and the intent manager at `http://localhost:5001`. The UI forwards its API calls to the intent manager, so when inStore runs on a remote machine, open `http://remote-host:8080` and only port `8080` needs to be reachable from your browser.
 
 > [!TIP]
-> It is possible to configure your own LLM instance. vLLM may be integrated with inStore directly, but custom models/servings will require some implementation effort. We have created an interface for LLM backends in inStore, to add your own you can create an implementation in `./instore/pkg/llms/` and add configuration for it by following the same schema as `./instore/intents/config.json`. Additionally, you should extend the LLM backend factory to look for your new configuration before instantiating your new LLM backend `./instore/pkg/llms/factory.py`.
+> It is possible to configure your own LLM instance. vLLM may be integrated with inStore directly, but custom models/servings will require some implementation effort. We have created an interface for LLM backends in inStore, to add your own you can create an implementation in `./instore/pkg/llms/` and extend the LLM backend factory `./instore/pkg/llms/factory.py` to instantiate it for its `LLM_PROVIDER` value.
 
 ### API key
 

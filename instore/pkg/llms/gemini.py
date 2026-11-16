@@ -19,7 +19,7 @@ class GeminiLLM(LLM):
     def generate(
         self, system_prompt: str, user_prompt: str, tools: Sequence[BaseTool]
     ) -> tuple[str, List[Dict[str, Any]]]:
-        api_key = os.environ.get("GEMINI_API_KEY")
+        api_key = os.environ.get("LLM_API_KEY")
         data = {
             "contents": [
                 {

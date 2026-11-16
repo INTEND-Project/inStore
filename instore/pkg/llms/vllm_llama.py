@@ -72,7 +72,7 @@ class VLLM_LLAMA(LLM):
         }
 
         headers = {
-            "Authorization": f"Bearer {os.environ.get('NT_BEARER_TOKEN')}",
+            "Authorization": f"Bearer {os.environ.get('LLM_API_KEY')}",
             "Content-Type": "application/json",
         }
 

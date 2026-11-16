@@ -8,6 +8,7 @@ import { ChatMessages } from "./components/messages.tsx";
 import Header from "./components/header.tsx";
 import SideBar from "./components/sidebar.tsx";
 import IntentsPage from "./components/intents.tsx";
+import dellLogo from "./assets/delltech-logo-prm-blue-rgb-proof.svg";
 
 interface Message {
   sender: "human" | "instore";
@@ -97,7 +98,7 @@ function App() {
   return (
     <div>
       <Header
-        logoSrc="./src/assets/delltech-logo-prm-blue-rgb-proof.svg"
+        logoSrc={dellLogo}
         title="Intent-driven Agentic Data Placement"
       />
       <SideBar onNavigate={setPage} onNewChat={newChat} />

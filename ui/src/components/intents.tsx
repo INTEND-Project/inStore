@@ -17,6 +17,7 @@ import {
 import { useEffect, useState } from "react";
 import { getIntentActions, getIntents } from "../api/intent_manager";
 import { GiFlagObjective } from "react-icons/gi";
+import powermaxImage from "../assets/dellemc_powermax2000_ff_header.png";
 
 type Intent = {
   name: string;
@@ -296,7 +297,7 @@ const NodeName = (props: { name: String }) => {
                   <Image
                     width="400px"
                     height="80px"
-                    src="./src/assets/dellemc_powermax2000_ff_header.png"
+                    src={powermaxImage}
                   />
                   <Progress.Root
                     width="350px"

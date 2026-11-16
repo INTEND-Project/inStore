@@ -1,6 +1,8 @@
 import axios from "axios";
 
-const apiUrl = `${import.meta.env.VITE_INTENT_MANAGER_URL}/api/v1`;
+// Without VITE_INTENT_MANAGER_URL, the UI calls /api/v1 on its own address, which the
+// Vite dev server (vite.config.ts) or nginx (Docker image) forwards to the intent manager
+const apiUrl = `${import.meta.env.VITE_INTENT_MANAGER_URL ?? ""}/api/v1`;
 
 // Sent only when the intent manager requires an API key
 const apiKey = import.meta.env.VITE_INTENT_MANAGER_API_KEY;

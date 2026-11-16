@@ -1,6 +1,7 @@
 import { Collapsible, Flex } from "@chakra-ui/react";
 import { IoIosChatbubbles, IoMdAdd } from "react-icons/io";
 import { TbChartBubbleFilled } from "react-icons/tb";
+import intendLogo from "../assets/INTEND_standard.svg";
 
 interface SideBarProps {
   onNavigate(page: String): void;
@@ -95,7 +96,7 @@ const SideBar = (props: SideBarProps) => {
         direction="column"
         alignItems="center"
       >
-        <img src="./../src/assets/INTEND_standard.svg" />
+        <img src={intendLogo} />
       </Flex>
     </Flex>
   );

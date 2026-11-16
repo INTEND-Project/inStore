@@ -1,0 +1,26 @@
+server {
+    listen 80;
+
+    root /usr/share/nginx/html;
+
+    location / {
+        try_files $uri /index.html;
+    }
+
+    # Resolve the intent manager on each request, so a restarted container with a new address is found
+    resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+
+    location /api/ {
+        set $intent_manager ${INTENT_MANAGER_URL};
+        proxy_pass $intent_manager;
+
+        # Not sent when INSTORE_API_KEY is empty. Keeps the key out of the browser
+        proxy_set_header X-API-Key "${INSTORE_API_KEY}";
+
+        # Conversations stream Server-Sent Events: forward each event as it arrives,
+        # and wait for the agent's reply, which can take minutes
+        proxy_http_version 1.1;
+        proxy_buffering off;
+        proxy_read_timeout 600s;
+    }
+}

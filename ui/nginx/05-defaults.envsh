@@ -1,0 +1,5 @@
+#!/bin/sh
+# Sourced by the nginx entrypoint before it fills in the config template, which only
+# substitutes variables that are set
+export INTENT_MANAGER_URL="${INTENT_MANAGER_URL:-http://intent_manager:5001}"
+export INSTORE_API_KEY="${INSTORE_API_KEY:-}"

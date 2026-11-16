@@ -21,6 +21,16 @@ services:
       # Optional API key for the intent manager
       INSTORE_API_KEY:
 
+  ui:
+    build: ../ui
+    ports:
+      - "8080:80"
+    depends_on:
+      - intent_manager
+    environment:
+      # Added by the UI's nginx to each request it forwards to the intent manager
+      INSTORE_API_KEY:
+
   neo4j:
     image: neo4j
     ports:

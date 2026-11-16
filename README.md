@@ -63,46 +63,34 @@ The optional `use_case` section of the config file selects the recommendation en
 
 The MOG engine and executor call the MOG API at `MOG_API_URL`. If the MOG API is not reachable, set `MOG_DRY_RUN=true` in `.env`. The engine then plans against mock video data, and the actions are logged instead of being executed.
 
-Then run the docker compose up command. This command will run both Neo4j and the Python application for inStore
+Then run the docker compose up command. This command runs Neo4j, the intent manager, and the UI:
 
 ```bash
 cd instore
-docker compose up
+docker compose up --build
 ```
+
+The UI is then available at `http://localhost:8080`, and the intent manager at `http://localhost:5001`. The UI forwards its API calls to the intent manager, so when inStore runs on a remote machine, open `http://remote-host:8080` and only port `8080` needs to be reachable from your browser.
 
 > [!TIP]
 > It is possible to configure your own LLM instance. vLLM may be integrated with inStore directly, but custom models/servings will require some implementation effort. We have created an interface for LLM backends in inStore, to add your own you can create an implementation in `./instore/pkg/llms/` and add configuration for it by following the same schema as `./instore/intents/config.json`. Additionally, you should extend the LLM backend factory to look for your new configuration before instantiating your new LLM backend `./instore/pkg/llms/factory.py`.
 
-At this point, you will have inStore and the intend database (Neo4j) running. To start the UI webapp, ensure you have `node >= v20.18.0` and `npm >= 10.8.2` and run:
+### API key
+
+To require an API key, set `INSTORE_API_KEY` in `./instore/.env`. Every route except `/api/v1/health` and the API documentation then requires the key in the `X-API-Key` header. The UI's nginx adds the key to the requests it forwards, so the key never reaches the browser. The key protects the intent manager's port `5001`; anyone who can open the UI can use inStore through it.
+
+### UI development
+
+To work on the UI with live reload, ensure you have `node >= v20.18.0` and `npm >= 10.8.2` and run:
 
 ```bash
 cd ./ui
-cp .env-example .env # points the UI to the intent manager at http://localhost:5001
+cp .env-example .env # the dev server forwards /api to the intent manager at http://localhost:5001
 
 npm install && npm run dev
 ```
 
-The UI is then available at `http://localhost:5173`.
-
-### API key
-
-To require an API key, set `INSTORE_API_KEY` in `./instore/.env`. Every route except `/api/v1/health` then requires the key in the `X-API-Key` header, and the UI needs the same key in `VITE_INTENT_MANAGER_API_KEY` in `./ui/.env`. The UI runs in the browser, so anyone using it can see the key: it protects the API from other clients, not the UI itself.
-
-### Running on a remote machine
-
-The UI runs in your browser, so it calls the intent manager from the machine you browse from, not from the remote machine. When running inStore on a remote machine (e.g., `remote-host`), point the UI to the remote intent manager in `./ui/.env`:
-
-```bash
-VITE_INTENT_MANAGER_URL=http://remote-host:5001
-```
-
-Vite only listens on `localhost` by default, so start the UI with `--host` to make it reachable from other machines:
-
-```bash
-npm run dev -- --host
-```
-
-The UI is then available at `http://remote-host:5173`. Ports `5173` (UI) and `5001` (intent manager) must be reachable on the remote machine. Vite reads `./ui/.env` only at startup, so restart `npm run dev` after changing it.
+The UI is then available at `http://localhost:5173`. Vite only listens on `localhost` by default; to reach the dev server from other machines, start it with `npm run dev -- --host`. If the intent manager requires an API key, set the same key in `VITE_INTENT_MANAGER_API_KEY` in `./ui/.env`. In development the key is part of the UI in the browser, so anyone using it can see the key.
 
 ## REST API
 

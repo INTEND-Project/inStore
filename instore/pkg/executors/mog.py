@@ -4,6 +4,9 @@ import requests
 
 from pkg.interfaces import Action, ActionResult, Executor
 
+# MOG can take around 10 seconds to answer, e.g. to move a video between hot and cold storage
+ACTION_TIMEOUT = 120
+
 
 class MogExecutor(Executor):
     """Executes actions through the MOG API."""
@@ -30,18 +33,18 @@ class MogExecutor(Executor):
             return requests.post(
                 f"{self.api_url}/files/purge",
                 {"file": action.content_id, "region": action.source},
-                timeout=10,
+                timeout=ACTION_TIMEOUT,
             )
         if action.type == "move":
             return requests.post(
                 f"{self.api_url}/files/move",
                 {"file": action.content_id, "destination": action.destination, "source": action.source},
-                timeout=10,
+                timeout=ACTION_TIMEOUT,
             )
         if action.type == "copy":
             return requests.get(
                 f"{self.api_url}/files/copy",
                 {"region": action.destination, "file": action.content_id},
-                timeout=10,
+                timeout=ACTION_TIMEOUT,
             )
         raise ValueError(f"Unsupported action type {action.type}")

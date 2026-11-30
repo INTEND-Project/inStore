@@ -28,7 +28,8 @@ def fetch_all_videos(base_url: str) -> List[dict]:
     videos: List[dict] = []
 
     while True:
-        resp = requests.get(base_url, params={"page": page}, timeout=30)
+        # MOG can take over a minute per page while it computes predictions
+        resp = requests.get(base_url, params={"page": page}, timeout=180)
         resp.raise_for_status()
         payload = resp.json()
 
